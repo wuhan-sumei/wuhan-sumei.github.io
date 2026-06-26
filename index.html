@@ -1,2 +1,504 @@
 ﻿<!DOCTYPE html>
-<html><head><meta http-equiv="refresh" content="0;url=/app.html"></head></html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>速美装饰 · 武汉品质家装</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#0D0B09;color:#EDE8E2;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:#C9A87C;color:#0D0B09}
+
+/* ===== CANVAS BG ===== */
+#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* ===== APP CONTAINER ===== */
+.app{position:relative;z-index:1}
+
+/* ===== FULL SCREEN SECTIONS ===== */
+.screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 24px;position:relative}
+.screen-inner{max-width:1100px;width:100%;margin:0 auto}
+
+/* ===== TOP NAV BAR ===== */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;transition:background 0.4s,backdrop-filter 0.4s}
+.topbar.scrolled{background:rgba(13,11,9,0.85);backdrop-filter:blur(16px);border-bottom:1px solid rgba(201,168,124,0.12)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:38px;height:38px;background:linear-gradient(135deg,#C9A87C,#D4B88C);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#0D0B09;box-shadow:0 4px 20px rgba(201,168,124,0.3)}
+.brand-name{font-size:18px;font-weight:700;letter-spacing:2px;color:#EDE8E2}
+.brand-name span{color:#C9A87C}
+.topbar-nav{display:flex;gap:32px}
+.topbar-nav a{color:#A89A8A;font-size:14px;transition:color 0.3s;cursor:pointer;border:none;background:none;font-family:inherit}
+.topbar-nav a:hover,.topbar-nav a.active{color:#C9A87C}
+
+/* ===== SCREEN 1: HERO ===== */
+.hero-content{text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(201,168,124,0.1);border:1px solid rgba(201,168,124,0.25);padding:8px 20px;border-radius:50px;font-size:13px;color:#C9A87C;margin-bottom:40px;letter-spacing:4px}
+.hero-badge .dot{width:7px;height:7px;background:#C9A87C;border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.hero-title{font-size:clamp(40px,8vw,80px);font-weight:900;line-height:1.15;letter-spacing:3px;margin-bottom:28px}
+.hero-title .gold{color:#C9A87C;position:relative}
+.hero-title .gold::after{content:"";position:absolute;bottom:6px;left:0;width:100%;height:6px;background:rgba(201,168,124,0.2)}
+.hero-sub{font-size:clamp(16px,2.5vw,20px);color:#A89A8A;line-height:1.9;max-width:600px;margin:0 auto 48px}
+.hero-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn{border:none;cursor:pointer;font-family:inherit;font-size:15px;font-weight:600;padding:15px 36px;border-radius:10px;transition:all 0.35s;letter-spacing:1px}
+.btn-gold{background:linear-gradient(135deg,#C9A87C,#B8925E);color:#0D0B09;box-shadow:0 8px 32px rgba(201,168,124,0.3)}
+.btn-gold:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(201,168,124,0.45)}
+.btn-ghost{background:transparent;color:#EDE8E2;border:1.5px solid rgba(201,168,124,0.4)}
+.btn-ghost:hover{background:rgba(201,168,124,0.08);border-color:#C9A87C}
+.hero-stats-row{display:flex;justify-content:center;gap:60px;margin-top:64px;flex-wrap:wrap}
+.hero-stat{text-align:center}
+.hero-stat .num{font-size:44px;font-weight:900;color:#C9A87C;line-height:1}
+.hero-stat .label{font-size:13px;color:#6B5E52;margin-top:8px;letter-spacing:2px}
+.hero-stat .sep{display:block;width:1px;height:40px;background:rgba(201,168,124,0.2);margin:0 16px}
+
+/* ===== SCREEN 2: ABOUT ===== */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.about-visual{position:relative}
+.about-frame{aspect-ratio:4/3;border-radius:20px;overflow:hidden;position:relative;background:linear-gradient(135deg,#1a1612,#2a241e);border:1px solid rgba(201,168,124,0.15)}
+.about-frame-inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:120px}
+.about-floater{position:absolute;background:rgba(26,22,18,0.95);border:1px solid rgba(201,168,124,0.25);border-radius:14px;padding:16px 20px;backdrop-filter:blur(10px)}
+.about-floater.tl{top:-20px;left:-20px;animation:float2 5s ease-in-out infinite}
+.about-floater.br{bottom:-20px;right:-20px;animation:float2 6s ease-in-out infinite 1s}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.about-floater .big{font-size:18px;font-weight:700;color:#C9A87C}
+.about-floater .small{font-size:12px;color:#A89A8A;margin-top:4px}
+.section-tag{font-size:11px;font-weight:700;color:#C9A87C;letter-spacing:4px;margin-bottom:16px}
+.section-heading{font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.25;margin-bottom:20px}
+.section-desc{color:#A89A8A;font-size:15px;line-height:1.9;margin-bottom:28px}
+.about-features{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.about-feat{padding:16px;background:rgba(201,168,124,0.04);border-radius:10px;border:1px solid rgba(201,168,124,0.1)}
+.about-feat .icon{font-size:22px;margin-bottom:8px}
+.about-feat h4{font-size:14px;margin-bottom:4px}
+.about-feat p{font-size:12px;color:#6B5E52}
+
+/* ===== SCREEN 3: SERVICES ===== */
+.services-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.service-card{background:rgba(26,22,18,0.6);border:1px solid rgba(201,168,124,0.1);border-radius:16px;padding:32px 24px;text-align:center;transition:all 0.4s;cursor:default;position:relative;overflow:hidden}
+.service-card::before{content:"";position:absolute;top:0;left:0;right:0;height:0;background:linear-gradient(180deg,rgba(201,168,124,0.1),transparent);transition:height 0.4s}
+.service-card:hover::before{height:100%}
+.service-card:hover{transform:translateY(-6px);border-color:rgba(201,168,124,0.4);box-shadow:0 16px 48px rgba(0,0,0,0.3)}
+.service-icon2{width:64px;height:64px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:20px}
+.service-card h3{font-size:18px;margin-bottom:10px}
+.service-card p{font-size:13px;color:#6B5E52;line-height:1.7}
+
+/* ===== SCREEN 4: CRAFT ===== */
+.craft-showcase{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.craft-item{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/4;cursor:pointer;group:true}
+.craft-bg{width:100%;height:100%;background-size:cover;background-position:center;transition:transform 0.6s}
+.craft-item:hover .craft-bg{transform:scale(1.08)}
+.craft-overlay2{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(13,11,9,0.95));display:flex;align-items:flex-end;padding:24px}
+.craft-overlay2 h4{font-size:20px;margin-bottom:6px}
+.craft-overlay2 p{font-size:12px;color:#A89A8A;line-height:1.5}
+
+/* ===== SCREEN 5: PROCESS ===== */
+.process-row{display:flex;justify-content:space-between;position:relative;max-width:900px;margin:0 auto}
+.process-row::after{content:"";position:absolute;top:36px;left:60px;right:60px;height:1.5px;background:linear-gradient(90deg,#C9A87C,rgba(201,168,124,0.2),rgba(201,168,124,0.05))}
+.proc-step{text-align:center;position:relative;z-index:1}
+.proc-circle{width:72px;height:72px;border-radius:50%;border:2px solid #C9A87C;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#C9A87C;margin:0 auto 20px;background:#0D0B09;transition:all 0.4s}
+.proc-step:hover .proc-circle{background:#C9A87C;color:#0D0B09;box-shadow:0 0 32px rgba(201,168,124,0.4)}
+.proc-step h5{font-size:14px;margin-bottom:6px}
+.proc-step small{font-size:11px;color:#6B5E52}
+
+/* ===== SCREEN 6: REVIEWS ===== */
+.review-carousel{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.review-card2{background:rgba(26,22,18,0.6);border:1px solid rgba(201,168,124,0.1);border-radius:16px;padding:28px;transition:all 0.3s}
+.review-card2:hover{border-color:rgba(201,168,124,0.3)}
+.review-stars2{color:#C9A87C;font-size:18px;letter-spacing:3px;margin-bottom:16px}
+.review-text2{font-size:14px;line-height:1.8;color:#A89A8A;margin-bottom:20px;font-style:italic}
+.review-author2{display:flex;align-items:center;gap:12px}
+.author-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#0D0B09}
+.author-info .name{font-size:14px;font-weight:600}
+.author-info .project{font-size:12px;color:#6B5E52}
+
+/* ===== SCREEN 7: CTA ===== */
+.cta-box{text-align:center;max-width:600px;margin:0 auto}
+.cta-box h2{font-size:clamp(32px,5vw,52px);font-weight:900;margin-bottom:20px;line-height:1.2}
+.cta-box p{color:#A89A8A;font-size:16px;line-height:1.8;margin-bottom:36px}
+.input-group{display:flex;gap:12px;max-width:440px;margin:0 auto 16px}
+.input-group input{flex:1;padding:16px 20px;border-radius:10px;border:1.5px solid rgba(201,168,124,0.25);background:rgba(26,22,18,0.6);color:#EDE8E2;font-size:15px;font-family:inherit;outline:none;transition:border 0.3s}
+.input-group input:focus{border-color:#C9A87C}
+.input-group input::placeholder{color:#6B5E52}
+.cta-note{font-size:12px;color:#5C4F3E}
+
+/* ===== FOOTER ===== */
+.footer2{text-align:center;padding:40px 24px;border-top:1px solid rgba(201,168,124,0.08)}
+.footer2 p{color:#5C4F3E;font-size:12px}
+
+/* ===== PAGE INDICATOR ===== */
+.page-dots{position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:99;display:flex;flex-direction:column;gap:12px}
+.page-dot{width:8px;height:8px;border-radius:50%;background:rgba(201,168,124,0.2);transition:all 0.4s;cursor:pointer;border:none}
+.page-dot.active{background:#C9A87C;box-shadow:0 0 12px rgba(201,168,124,0.5);height:24px;border-radius:4px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px){
+  .about-grid{grid-template-columns:1fr;gap:40px}
+  .services-grid{grid-template-columns:repeat(2,1fr)}
+  .craft-showcase{grid-template-columns:repeat(2,1fr)}
+  .review-carousel{grid-template-columns:1fr}
+  .process-row{flex-wrap:wrap;gap:32px}.process-row::after{display:none}
+  .hero-stats-row{gap:32px}
+}
+@media(max-width:640px){
+  .topbar-nav{display:none}
+  .services-grid{grid-template-columns:1fr}
+  .craft-showcase{grid-template-columns:1fr}
+  .hero-stats-row{gap:20px}
+  .hero-stat .num{font-size:32px}
+  .input-group{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="app">
+
+  <!-- TOP BAR -->
+  <nav class="topbar" id="topbar">
+    <div class="brand">
+      <div class="brand-mark">速</div>
+      <div class="brand-name">速美<span>装饰</span></div>
+    </div>
+    <div class="topbar-nav">
+      <a data-screen="0" class="active">首页</a>
+      <a data-screen="1">关于</a>
+      <a data-screen="2">服务</a>
+      <a data-screen="3">工艺</a>
+      <a data-screen="4">流程</a>
+    </div>
+  </nav>
+
+  <!-- PAGE DOTS -->
+  <div class="page-dots" id="pageDots"></div>
+
+  <!-- SCREEN 0: HERO -->
+  <section class="screen" data-index="0">
+    <div class="screen-inner">
+      <div class="hero-content">
+        <div class="hero-badge"><span class="dot"></span>SINCE 2016 · 武汉</div>
+        <h1 class="hero-title">品质家装的<br><span class="gold">另一种答案</span></h1>
+        <p class="hero-sub">不是千篇一律的模板堆砌，而是为每个家庭量身定制的空间叙事。10年深耕，5000+武汉家庭的共同选择。</p>
+        <div class="hero-actions">
+          <button class="btn btn-gold" onclick="document.querySelector('[data-index=6]').scrollIntoView({behavior:'smooth'})">获取免费方案</button>
+          <button class="btn btn-ghost" onclick="document.querySelector('[data-index=3]').scrollIntoView({behavior:'smooth'})">了解施工工艺</button>
+        </div>
+        <div class="hero-stats-row">
+          <div class="hero-stat"><div class="num counter" data-target="10">0</div><div class="label">年品质沉淀</div></div>
+          <div class="hero-stat"><div class="num counter" data-target="5236">0</div><div class="label">完工案例</div></div>
+          <div class="hero-stat"><div class="num counter" data-target="98">0</div><div class="label">% 好评率</div></div>
+          <div class="hero-stat"><div class="num counter" data-target="0">0</div><div class="label">恶意增项</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 1: ABOUT -->
+  <section class="screen" data-index="1">
+    <div class="screen-inner">
+      <div class="about-grid">
+        <div class="about-visual">
+          <div class="about-frame">
+            <div class="about-frame-inner">🏠</div>
+          </div>
+          <div class="about-floater tl">
+            <div class="big">5000+</div>
+            <div class="small">武汉家庭的信赖</div>
+          </div>
+          <div class="about-floater br">
+            <div class="big">100%</div>
+            <div class="small">自有工人 · 拒绝转包</div>
+          </div>
+        </div>
+        <div>
+          <div class="section-tag">ABOUT SUMEI</div>
+          <h2 class="section-heading">在武汉，做一家<br>让人放心的装修公司</h2>
+          <p class="section-desc">速美装饰成立于2016年，深耕武汉家装市场。我们不追求规模最大，只追求每一个工地都经得起时间的考验。从一间毛坯房到一个温暖的家，我们始终相信——<strong style="color:#C9A87C">好的装修，是让业主住进去之后，每天都觉得幸福</strong>。</p>
+          <div class="about-features">
+            <div class="about-feat">
+              <div class="icon">🔨</div>
+              <h4>自有施工团队</h4>
+              <p>50+持证工人，不转包不外包</p>
+            </div>
+            <div class="about-feat">
+              <div class="icon">📹</div>
+              <h4>工地直播</h4>
+              <p>手机随时查看施工进度</p>
+            </div>
+            <div class="about-feat">
+              <div class="icon">💰</div>
+              <h4>先装修后付款</h4>
+              <p>验收满意再付钱</p>
+            </div>
+            <div class="about-feat">
+              <div class="icon">🛡️</div>
+              <h4>五年质保</h4>
+              <p>隐蔽工程终身维护</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: SERVICES -->
+  <section class="screen" data-index="2">
+    <div class="screen-inner">
+      <div style="text-align:center;margin-bottom:56px">
+        <div class="section-tag">SERVICES</div>
+        <h2 class="section-heading" style="max-width:500px;margin:0 auto 16px">一站式整装服务</h2>
+        <p style="color:#A89A8A;font-size:14px">从设计到入住，你只需要做一件事：享受新家</p>
+      </div>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon2" style="background:rgba(201,168,124,0.1);color:#C9A87C">📐</div>
+          <h3>全案设计</h3>
+          <p>1v1设计师深度沟通，3D效果图呈现，现代/奶油/原木/新中式……你想要的样子都能实现</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon2" style="background:rgba(139,115,85,0.1);color:#8B7355">🔨</div>
+          <h3>硬装施工</h3>
+          <p>水电走顶·瓷砖薄贴·吊顶整板转角——108道标准工序，每个节点经得起验收</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon2" style="background:rgba(160,116,160,0.1);color:#A074A0">🛋️</div>
+          <h3>软装搭配</h3>
+          <p>家具、灯具、窗帘、装饰画一站式配齐，让空间的每个角落都有生活的温度</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon2" style="background:rgba(107,139,107,0.1);color:#6B8B6B">🏚️</div>
+          <h3>旧房翻新</h3>
+          <p>局部改造 or 全屋翻新，老房焕新颜。水电老化、墙面起皮、格局不合理——全部搞定</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: CRAFT -->
+  <section class="screen" data-index="3">
+    <div class="screen-inner">
+      <div style="text-align:center;margin-bottom:48px">
+        <div class="section-tag">CRAFTSMANSHIP</div>
+        <h2 class="section-heading" style="max-width:500px;margin:0 auto 16px">108道标准工艺</h2>
+        <p style="color:#A89A8A;font-size:14px">好装修的秘密，都藏在你看不见的地方</p>
+      </div>
+      <div class="craft-showcase">
+        <div class="craft-item">
+          <div class="craft-bg" style="background:linear-gradient(135deg,#1a1612,#2a2018,#3D2A1A)"></div>
+          <div class="craft-overlay2">
+            <div><h4>⚡ 水电工艺</h4><p>强电走顶弱电走地 · 横平竖直 · 0.8兆帕打压 · 全程录像存档</p></div>
+          </div>
+        </div>
+        <div class="craft-item">
+          <div class="craft-bg" style="background:linear-gradient(135deg,#1a1816,#2a241e,#3D3226)"></div>
+          <div class="craft-overlay2">
+            <div><h4>🧱 泥工工艺</h4><p>瓷砖泡水2h · 齿刮刀满浆 · 空鼓率<5% · 墙砖压地砖 · 泼水测试</p></div>
+          </div>
+        </div>
+        <div class="craft-item">
+          <div class="craft-bg" style="background:linear-gradient(135deg,#1a1814,#2a2418,#3D3220)"></div>
+          <div class="craft-overlay2">
+            <div><h4>🪵 木工工艺</h4><p>吊顶转角整板L型 · 螺丝间距15-17cm · 钉眼防锈 · 窗帘盒木工板打底</p></div>
+          </div>
+        </div>
+        <div class="craft-item">
+          <div class="craft-bg" style="background:linear-gradient(135deg,#1a1816,#2a241e,#3D2E24)"></div>
+          <div class="craft-overlay2">
+            <div><h4>🎨 油漆工艺</h4><p>腻子三遍间隔一天 · 灯照验收 · 2米靠尺误差<2mm · 密闭阴干3天</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: PROCESS -->
+  <section class="screen" data-index="4">
+    <div class="screen-inner">
+      <div style="text-align:center;margin-bottom:64px">
+        <div class="section-tag">PROCESS</div>
+        <h2 class="section-heading" style="max-width:500px;margin:0 auto 16px">5步 · 全程省心</h2>
+        <p style="color:#A89A8A;font-size:14px">透明每一步，让你心中有数</p>
+      </div>
+      <div class="process-row">
+        <div class="proc-step">
+          <div class="proc-circle">1</div>
+          <h5>在线预约</h5>
+          <small>免费上门量房<br>深度沟通需求</small>
+        </div>
+        <div class="proc-step">
+          <div class="proc-circle">2</div>
+          <h5>方案设计</h5>
+          <small>3D效果图呈现<br>改到满意为止</small>
+        </div>
+        <div class="proc-step">
+          <div class="proc-circle">3</div>
+          <h5>签订合同</h5>
+          <small>报价透明无增项<br>先装修后付款</small>
+        </div>
+        <div class="proc-step">
+          <div class="proc-circle">4</div>
+          <h5>施工落地</h5>
+          <small>自有工人施工<br>全程直播可查</small>
+        </div>
+        <div class="proc-step">
+          <div class="proc-circle">5</div>
+          <h5>验收入住</h5>
+          <small>逐项验收交付<br>五年质保</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: REVIEWS -->
+  <section class="screen" data-index="5">
+    <div class="screen-inner">
+      <div style="text-align:center;margin-bottom:48px">
+        <div class="section-tag">VOICES</div>
+        <h2 class="section-heading" style="max-width:500px;margin:0 auto 16px">业主的真实声音</h2>
+      </div>
+      <div class="review-carousel">
+        <div class="review-card2">
+          <div class="review-stars2">★★★★★</div>
+          <p class="review-text2">"从量房到入住全程省心。设计师很懂我们想要的感觉，师傅也特别细致。最感动的是入住后还来帮我们调细节。"</p>
+          <div class="review-author2">
+            <div class="author-avatar" style="background:#C9A87C">张</div>
+            <div class="author-info"><div class="name">张女士</div><div class="project">光谷135㎡ · 现代简约</div></div>
+          </div>
+        </div>
+        <div class="review-card2">
+          <div class="review-stars2">★★★★★</div>
+          <p class="review-text2">"对比武汉好几家，速美是唯一把工艺标准写进合同的。工地有摄像头，我上班间隙手机就能看进度，真的很放心。"</p>
+          <div class="review-author2">
+            <div class="author-avatar" style="background:#8B7355">李</div>
+            <div class="author-info"><div class="name">李先生</div><div class="project">汉口98㎡ · 原木风</div></div>
+          </div>
+        </div>
+        <div class="review-card2">
+          <div class="review-stars2">★★★★★</div>
+          <p class="review-text2">"老房翻新格局改动大，本来担心麻烦，结果全部搞定。预算控制得很好，从头到尾没多花冤枉钱。"</p>
+          <div class="review-author2">
+            <div class="author-avatar" style="background:#6B8B6B">王</div>
+            <div class="author-info"><div class="name">王先生</div><div class="project">武昌80㎡ · 旧房翻新</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: CTA -->
+  <section class="screen" data-index="6">
+    <div class="screen-inner">
+      <div class="cta-box">
+        <div class="section-tag">GET STARTED</div>
+        <h2>准备好迎接<br>你的新家了吗？</h2>
+        <p>留下联系方式，设计师将在24小时内与你联系，免费提供同户型3套方案+详细报价</p>
+        <div class="input-group">
+          <input type="tel" placeholder="输入手机号码">
+          <button class="btn btn-gold">立即预约</button>
+        </div>
+        <p class="cta-note">免费咨询 · 无强制消费 · 隐私严格保密</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer2">
+    <p>&copy; 2026 武汉速美装饰工程设计有限公司 · 鄂ICP备XXXXXXXX号 · 武汉全城覆盖</p>
+  </footer>
+
+</div>
+
+<script>
+// ===== PARTICLE BACKGROUND =====
+const canvas=document.getElementById("bgCanvas"),ctx=canvas.getContext("2d");
+let w,h,particles=[];
+function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight}
+resize();window.addEventListener("resize",resize);
+
+class Particle{
+  constructor(){this.reset()}
+  reset(){this.x=Math.random()*w;this.y=Math.random()*h;this.r=Math.random()*1.5+0.5;this.vx=(Math.random()-0.5)*0.3;this.vy=(Math.random()-0.5)*0.3-0.2;this.alpha=Math.random()*0.25+0.05;this.gold=Math.random()<0.15}
+  update(){
+    this.x+=this.vx;this.y+=this.vy;
+    if(this.y<-20)this.y=h+20;if(this.y>h+20)this.y=-20;
+    if(this.x<-20)this.x=w+20;if(this.x>w+20)this.x=-20
+  }
+  draw(){
+    ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle=this.gold?`rgba(201,168,124,${this.alpha})`:`rgba(237,232,226,${this.alpha})`;
+    ctx.fill()
+  }
+}
+for(let i=0;i<80;i++)particles.push(new Particle());
+function animate(){
+  ctx.clearRect(0,0,w,h);
+  particles.forEach(p=>{p.update();p.draw()});
+  // draw connections
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      let dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<160&&particles[i].gold&&particles[j].gold){
+        ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.strokeStyle=`rgba(201,168,124,${0.04*(1-dist/160)})`;ctx.stroke()
+      }
+    }
+  }
+  requestAnimationFrame(animate)
+}
+animate();
+
+// ===== SCROLL SPY =====
+const screens=document.querySelectorAll(".screen"),topbar=document.getElementById("topbar"),
+dotsContainer=document.getElementById("pageDots"),navLinks=document.querySelectorAll(".topbar-nav a");
+
+// Create dots
+screens.forEach((_,i)=>{
+  const dot=document.createElement("button");
+  dot.className="page-dot";dot.onclick=()=>screens[i].scrollIntoView({behavior:"smooth"});
+  dotsContainer.appendChild(dot)
+});
+const dots=document.querySelectorAll(".page-dot");
+
+function updateActive(){
+  let active=0,scrollY=window.scrollY+window.innerHeight/3;
+  screens.forEach((s,i)=>{if(s.offsetTop<=scrollY)active=i});
+  navLinks.forEach((a,i)=>a.classList.toggle("active",i===active));
+  dots.forEach((d,i)=>d.classList.toggle("active",i===active));
+  topbar.classList.toggle("scrolled",window.scrollY>60);
+}
+window.addEventListener("scroll",updateActive);
+
+// Nav click
+navLinks.forEach(a=>a.addEventListener("click",()=>{
+  screens[parseInt(a.dataset.screen)].scrollIntoView({behavior:"smooth"})
+}));
+
+// ===== COUNTER ANIMATION =====
+let countersAnimated=false;
+function animateCounters(){
+  if(countersAnimated)return;
+  document.querySelectorAll(".counter").forEach(el=>{
+    const target=parseInt(el.dataset.target),duration=2000,start=performance.now();
+    function tick(now){
+      const progress=Math.min((now-start)/duration,1);
+      const eased=1-Math.pow(1-progress,3);
+      el.textContent=Math.floor(eased*target);
+      if(progress<1)requestAnimationFrame(tick);
+      else el.textContent=target
+    }
+    requestAnimationFrame(tick)
+  });
+  countersAnimated=true
+}
+
+// Observe first screen
+const counterObserver=new IntersectionObserver((entries)=>{
+  if(entries[0].isIntersecting)animateCounters()
+},{threshold:0.3});
+counterObserver.observe(screens[0]);
+
+// ===== INIT =====
+updateActive();
+</script>
+</body>
+</html>
